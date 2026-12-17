@@ -1,0 +1,38 @@
+{
+	"@metadata": {
+		"authors": [
+			"Abijeet Patro"
+		]
+	},
+	"tacp-close": "बंद करें",
+	"tacp-mode-leave": "$1 छोड़ें",
+	"tacp-group-recent": "हाल ही के",
+	"tacp-group-related": "संबंधित",
+	"tacp-group-results": "परिणाम",
+	"tacp-group-query": "अधिक",
+	"tacp-group-namespaces": "नामस्थान",
+	"tacp-group-pages": "पृष्ठ",
+	"tacp-group-page-actions": "यह पृष्ठ",
+	"tacp-group-special": "विशेष पृष्ठ",
+	"tacp-group-users": "सदस्य",
+	"tacp-group-categories": "श्रेणियाँ",
+	"tacp-group-subcategories": "उपश्रेणियाँ",
+	"tacp-group-revisions": "संशोधन",
+	"tacp-group-sections": "अनुभाग",
+	"tacp-group-languages": "भाषाएँ",
+	"tacp-group-tools": "उपकरण",
+	"tacp-query-suggestion": "क्या आपका मतलब \" $1 \" था?",
+	"tacp-query-go": "\"$1\" पर जाएँ",
+	"tacp-action-edit": "सम्पादन",
+	"tacp-action-history": "इतिहास",
+	"tacp-action-contribs": "योगदान",
+	"tacp-action-talk": "वार्ता",
+	"tacp-cmd-talk": "चर्चा",
+	"tacp-mode-help": "सहायता",
+	"tacp-mode-about": "विवरण",
+	"tacp-ns-main": "(मुख्य)",
+	"tacp-state-noresults-title": "कोई परिणाम नहीं",
+	"tacp-hint-open": "खोलें",
+	"tacp-hint-close": "बंद करें",
+	"tacp-hint-help": "सहायता"
+}

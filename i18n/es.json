@@ -1,6 +1,8 @@
 {
 	"@metadata": {
-		"authors": [ "PretzelBubbleTea" ]
+		"authors": [
+			"PretzelBubbleTea"
+		]
 	},
 	"tacp-loader-button": "Abrir paleta de comandos",
 	"tacp-loader-button-title": "Abrir paleta de comandos ($1)",
