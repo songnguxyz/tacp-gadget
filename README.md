@@ -9,7 +9,7 @@ namespaces, users, categories and page history.
 
 - Needs only MediaWiki core and the Gadgets extension: no PHP, no extension.
 - Supports every MediaWiki release mediawiki.org lists as supported
-  (currently 1.43 LTS, 1.45 and 1.46). The oldest maintained LTS sets the floor:
+  (currently 1.43 LTS, 1.46 and 1.47 LTS). The oldest maintained LTS sets the floor:
   when it reaches end of life, the next TACP release requires the next LTS, and
   the browser baseline (build target, CSS) moves up to what that LTS runs
   JavaScript on.
@@ -81,7 +81,7 @@ Browser tests against a real MediaWiki (PHP 8.3 with `intl`, `mbstring`,
 
 ```sh
 npm run build
-e2e/setup-wiki.sh 1.43.11 /tmp/mw          # download, install, deploy dist/
+e2e/setup-wiki.sh 1.43.14 /tmp/mw          # download, install, deploy dist/
 php -d apc.enabled=0 -S 127.0.0.1:8080 -t /tmp/mw &   # no APCu: tests edit pages from the CLI
 MW_DIR=/tmp/mw npm run e2e
 ```

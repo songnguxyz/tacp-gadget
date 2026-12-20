@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mediawiki: [ '1.43.11', '1.46.2' ]
+        mediawiki: [ '1.43.14', '1.47.1' ]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

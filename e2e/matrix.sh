@@ -3,12 +3,12 @@
 # version with every skin, opens TACP on each and writes one screenshot per
 # case and one contact sheet per version, for a person to look over.
 # Needs a build in dist/ (npm run build).
-# Usage: e2e/matrix.sh <work dir> [version...]   (default: 1.43.11 1.45.7 1.46.3)
+# Usage: e2e/matrix.sh <work dir> [version...]   (default: 1.43.14 1.46.5 1.47.1)
 set -euo pipefail
 
 WORK="$(mkdir -p "$1" && cd "$1" && pwd)"
 shift
-VERSIONS=( "${@:-1.43.11 1.45.7 1.46.3}" )
+VERSIONS=( "${@:-1.43.14 1.46.5 1.47.1}" )
 VERSIONS=( ${VERSIONS[*]} )
 CITIZEN=v3.9.0
 HERE="$(cd "$(dirname "$0")" && pwd)"
