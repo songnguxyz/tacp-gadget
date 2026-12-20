@@ -147,6 +147,8 @@ describe( 'search takeover', () => {
 		const ev = ( type, target ) => ( { type, target } );
 		expect( takeoverTarget( ev( 'focus', box ) ) ).toBe( box );
 		expect( takeoverTarget( ev( 'mousedown', box ) ) ).toBe( box );
+		expect( takeoverTarget( ev( 'mouseover', box ) ) ).toBe( box );
+		expect( takeoverTarget( ev( 'mouseover', icon.firstChild ) ) ).toBe( icon );
 		expect( takeoverTarget( ev( 'click', icon.firstChild ) ) ).toBe( icon );
 		expect( takeoverTarget( ev( 'click', document.querySelector( '.search-toggle' ) ) ) ).not.toBe( null );
 		// Focus on a button is not a reason to open; only the box is

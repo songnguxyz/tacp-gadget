@@ -25,6 +25,8 @@ describe( '/ns', () => {
 		const [ pages ] = await group.items[ 0 ].mode.getResults( 'Ali', context, signal() );
 		expect( labels( pages ) ).toEqual( [ 'Alice' ] );
 		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'psnamespace=2' );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'maxage=120' );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'smaxage=120' );
 	} );
 
 	it( 'offers to go to or create the typed title in the namespace', async () => {
@@ -47,10 +49,12 @@ describe( '/ns', () => {
 	} );
 
 	it( 'lists pages of the namespace for an empty query', async () => {
-		mockFetch( { 'list=allpages': { query: { allpages: [ { title: 'User:Bob' } ] } } } );
+		const fetch = mockFetch( { 'list=allpages': { query: { allpages: [ { title: 'User:Bob' } ] } } } );
 		const sub = nsMode.getResults( '' )[ 0 ].items.find( ( i ) => i.label === 'User' ).mode;
 		const [ pages ] = await sub.getResults( '', context, signal() );
 		expect( labels( pages ) ).toEqual( [ 'Bob' ] );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'maxage=120' );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'smaxage=120' );
 	} );
 } );
 
@@ -77,12 +81,14 @@ describe( '/user', () => {
 		const fetch = mockFetch( { 'list=allusers': { query: { allusers: [ { name: 'Alice', editcount: 1 } ] } } } );
 		const [ group ] = await userMode.getResults( 'ali', context, signal() );
 		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'auprefix=Ali' );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).not.toContain( 'maxage=' );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).not.toContain( 'smaxage=' );
 		expect( group.items[ 0 ] ).toMatchObject( { label: 'Alice', title: 'User:Alice', description: '1 edit' } );
 		expect( group.items[ 0 ].actions.map( ( a ) => a.id ) ).toEqual( [ 'contribs', 'talk' ] );
 	} );
 
 	it( 'shows UserProfileV2 avatars and "about me"; a failed profile only loses its own', async () => {
-		mockFetch( {
+		const fetch = mockFetch( {
 			'meta=siteinfo': siteinfo,
 			'list=allusers': { query: { allusers: [ { name: 'Alice', editcount: 1 }, { name: 'Bob', editcount: 2 } ] } },
 			'user_name=Alice': { query: [ { 'profile-avatar': '/images/upv2avatars/x_1.png?r=5', 'profile-aboutme': 'Hi' } ] },
@@ -91,12 +97,14 @@ describe( '/user', () => {
 		const [ { items } ] = await userMode.getResults( '', context, signal() );
 		expect( items[ 0 ] ).toMatchObject( { thumbnail: { url: '/images/upv2avatars/x_1.png?r=5' }, description: '1 edit · Hi' } );
 		expect( items[ 1 ] ).toMatchObject( { thumbnail: undefined, description: '2 edits' } );
+		const profileCalls = fetch.mock.calls.filter( ( c ) => c[ 0 ].includes( 'queryuserprofilev2' ) );
+		expect( profileCalls.every( ( c ) => !c[ 0 ].includes( 'maxage=' ) && !c[ 0 ].includes( 'smaxage=' ) ) ).toBe( true );
 	} );
 } );
 
 describe( '/category', () => {
 	it( 'lists categories and browses members', async () => {
-		mockFetch( {
+		const fetch = mockFetch( {
 			'list=allcategories': { query: { allcategories: [ { category: 'Fruit', size: 3 } ] } },
 			'list=categorymembers': { query: { categorymembers: [
 				{ title: 'Category:Citrus', type: 'subcat' },
@@ -106,17 +114,21 @@ describe( '/category', () => {
 		} );
 		const [ group ] = await categoryMode.getResults( 'fr', context, signal() );
 		expect( group.items[ 0 ] ).toMatchObject( { label: 'Fruit', description: '3 members' } );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'maxage=120' );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'smaxage=120' );
 
 		const [ subcats, pages ] = await group.items[ 0 ].mode.getResults( 'a', context, signal() );
 		expect( labels( subcats ) ).toEqual( [ 'Citrus' ] );
 		expect( labels( pages ) ).toEqual( [ 'Apple', 'Banana' ] );
 		expect( subcats.items[ 0 ].mode ).toBeTruthy();
+		expect( fetch.mock.calls[ 1 ][ 0 ] ).toContain( 'maxage=120' );
+		expect( fetch.mock.calls[ 1 ][ 0 ] ).toContain( 'smaxage=120' );
 	} );
 } );
 
 describe( '/history', () => {
 	it( 'lists revisions with diff links, filtered by user or summary', async () => {
-		mockFetch( { 'prop=revisions': { query: { pages: [ { revisions: [
+		const fetch = mockFetch( { 'prop=revisions': { query: { pages: [ { revisions: [
 			{ revid: 12, parentid: 11, user: 'Alice', comment: 'typo', timestamp: '2026-10-01T00:00:00Z' },
 			{ revid: 11, parentid: 0, user: 'Bob', comment: 'created', timestamp: '2026-09-01T00:00:00Z' }
 		] } ] } } } );
@@ -124,6 +136,8 @@ describe( '/history', () => {
 		expect( group.items ).toHaveLength( 1 );
 		expect( group.items[ 0 ].url ).toContain( 'oldid=11' );
 		expect( group.items[ 0 ].actions ).toEqual( [] );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).not.toContain( 'maxage=' );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).not.toContain( 'smaxage=' );
 
 		const [ all ] = await historyMode.getResults( '', context, signal() );
 		expect( all.items[ 0 ].actions[ 0 ].url ).toContain( 'diff=12' );
@@ -209,11 +223,13 @@ describe( '/lang', () => {
 
 	it( 'asks the API when the skin renders no language links', async () => {
 		document.body.innerHTML = '';
-		mockFetch( { 'prop=langlinks': { query: { pages: [ { langlinks: [
+		const fetch = mockFetch( { 'prop=langlinks': { query: { pages: [ { langlinks: [
 			{ lang: 'ja', title: 'りんご', url: 'https://ja.example/wiki/りんご', langname: 'Japanese', autonym: '日本語' }
 		] } ] } } } );
 		const [ group ] = await langMode.getResults( '', context, signal() );
 		expect( group.items[ 0 ] ).toMatchObject( { label: '日本語', badge: 'ja', description: 'りんご – Japanese' } );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'maxage=900' );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'smaxage=900' );
 		expect( langMode.isAvailable( { articleId: 0 } ) ).toBe( false );
 	} );
 } );

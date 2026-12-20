@@ -7,16 +7,24 @@ function getJson( url, signal ) {
 	} );
 }
 
+export const CACHE_SITEINFO = 21600;
+export const CACHE_META = 900;
+export const CACHE_SEARCH = 120;
+
 /**
  * GET from this wiki's api.php. Uses fetch rather than mw.Api so every
  * request honours an AbortSignal on all supported MediaWiki versions.
  *
  * @param {Object} params
  * @param {AbortSignal} [signal]
+ * @param {number} [maxage] Shared and browser cache lifetime in seconds
  * @return {Promise<Object>}
  */
-export function apiGet( params, signal ) {
-	const query = new URLSearchParams( Object.assign( { format: 'json', formatversion: '2' }, params ) );
+export function apiGet( params, signal, maxage ) {
+	const cache = maxage > 0 ? { maxage, smaxage: maxage } : null;
+	const query = new URLSearchParams(
+		Object.assign( { format: 'json', formatversion: '2' }, cache, params )
+	);
 	return getJson( mw.util.wikiScript( 'api' ) + '?' + query, signal ).then( ( data ) => {
 		if ( data.error ) {
 			throw new Error( data.error.info || data.error.code );

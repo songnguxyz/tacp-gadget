@@ -58,6 +58,7 @@ function createMw() {
 	const messages = new Map();
 	const config = new Map();
 	const storage = new Map();
+	const session = new Map();
 	return {
 		config: {
 			get: ( key ) => config.get( key ),
@@ -90,7 +91,12 @@ function createMw() {
 		storage: {
 			getObject: ( key ) => ( storage.has( key ) ? JSON.parse( storage.get( key ) ) : null ),
 			setObject: ( key, value ) => storage.set( key, JSON.stringify( value ) ),
-			remove: ( key ) => storage.delete( key )
+			remove: ( key ) => storage.delete( key ),
+			session: {
+				get: ( key ) => ( session.has( key ) ? session.get( key ) : null ),
+				set: ( key, value ) => session.set( key, String( value ) ),
+				remove: ( key ) => session.delete( key )
+			}
 		},
 		language: {
 			convertNumber: ( n ) => String( n ),

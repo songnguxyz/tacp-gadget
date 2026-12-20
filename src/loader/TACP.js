@@ -224,6 +224,20 @@ if ( enabled ) {
 		} );
 	}
 
+	let prefetched = false;
+	const prefetchCore = () => {
+		if ( prefetched || core || loading ) {
+			return;
+		}
+		prefetched = true;
+		// eslint-disable-next-line no-undef
+		if ( __CDN__ ) {
+			loadCore().catch( noop );
+		} else {
+			mw.loader.load( 'ext.gadget.TACP-core' );
+		}
+	};
+
 	if ( config.searchTakeover ) {
 		// Capture phase on window runs before the skin's own handlers, so its
 		// search dropdown or overlay never opens. Without JavaScript, or if the
@@ -247,11 +261,17 @@ if ( enabled ) {
 				el.focus();
 			} );
 		};
+		const onHover = ( e ) => {
+			if ( !takeoverBroken && takeoverTarget( e ) ) {
+				window.removeEventListener( 'mouseover', onHover, true );
+				prefetchCore();
+			}
+		};
 		[ 'focus', 'mousedown', 'click' ].forEach( ( type ) => window.addEventListener( type, intercept, true ) );
+		window.addEventListener( 'mouseover', onHover, { capture: true, passive: true } );
 	}
 
 	if ( config.prefetch ) {
-		// eslint-disable-next-line no-undef
-		mw.requestIdleCallback( () => ( __CDN__ ? loadCore().catch( noop ) : mw.loader.load( 'ext.gadget.TACP-core' ) ) );
+		mw.requestIdleCallback( prefetchCore );
 	}
 }

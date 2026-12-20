@@ -1,4 +1,4 @@
-import { apiGet } from './api.js';
+import { apiGet, CACHE_SITEINFO } from './api.js';
 
 const KEY = 'tacp-siteinfo-v1-' + mw.config.get( 'wgWikiID' );
 const DAY = 86400;
@@ -26,7 +26,7 @@ export function getSiteInfo() {
 		action: 'query',
 		meta: 'siteinfo',
 		siprop: 'extensions|specialpagealiases'
-	} ).then( ( data ) => {
+	}, undefined, CACHE_SITEINFO ).then( ( data ) => {
 		const q = data.query;
 		const info = {
 			extensions: q.extensions.map( ( ext ) => ext.name ),

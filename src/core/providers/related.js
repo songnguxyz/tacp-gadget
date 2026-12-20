@@ -1,4 +1,4 @@
-import { apiGet } from '../services/api.js';
+import { apiGet, CACHE_META } from '../services/api.js';
 import { getSiteInfo } from '../services/siteinfo.js';
 import { pageItem, thumbWidth } from '../items.js';
 
@@ -37,8 +37,11 @@ export function getRelated( context, signal ) {
 		const has = ( name ) => info.extensions.includes( name );
 		const curated = mw.config.get( 'wgRelatedArticles' );
 		if ( has( 'RelatedArticles' ) && Array.isArray( curated ) && curated.length ) {
-			return apiGet( Object.assign( { action: 'query', titles: curated.slice( 0, LIMIT ).join( '|' ) }, props() ), signal )
-				.then( toItems );
+			return apiGet(
+				Object.assign( { action: 'query', titles: curated.slice( 0, LIMIT ).join( '|' ) }, props() ),
+				signal,
+				CACHE_META
+			).then( toItems );
 		}
 		if ( has( 'CirrusSearch' ) ) {
 			return apiGet( Object.assign( {
@@ -47,7 +50,7 @@ export function getRelated( context, signal ) {
 				gsrsearch: 'morelike:' + context.title,
 				gsrnamespace: context.namespace,
 				gsrlimit: LIMIT
-			}, props() ), signal ).then( toItems );
+			}, props() ), signal, CACHE_META ).then( toItems );
 		}
 		return [];
 	} );

@@ -1,4 +1,4 @@
-import { apiGet } from './api.js';
+import { apiGet, CACHE_META } from './api.js';
 import { thumbWidth } from '../items.js';
 
 const BATCH_DELAY = 50;
@@ -19,7 +19,7 @@ function flush() {
 			prop: 'pageimages',
 			piprop: 'thumbnail',
 			pithumbsize: thumbWidth()
-		} ).then( ( data ) => {
+		}, undefined, CACHE_META ).then( ( data ) => {
 			const q = data.query || {};
 			const urls = new Map( ( q.pages || [] )
 				.map( ( p ) => [ p.title, p.thumbnail && p.thumbnail.source ] ) );

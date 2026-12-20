@@ -1,4 +1,4 @@
-import { apiGet } from '../services/api.js';
+import { apiGet, CACHE_META } from '../services/api.js';
 import { safeUrl } from '../items.js';
 import icons from '../icons.js';
 import { msg, matches } from '../text.js';
@@ -33,7 +33,7 @@ function fromApi( articleId, signal ) {
 		pageids: articleId,
 		llprop: 'url|langname|autonym',
 		lllimit: 'max'
-	}, signal ).then( ( data ) => ( ( data.query.pages[ 0 ] || {} ).langlinks || [] ).map( ( l ) => ( {
+	}, signal, CACHE_META ).then( ( data ) => ( ( data.query.pages[ 0 ] || {} ).langlinks || [] ).map( ( l ) => ( {
 		id: l.lang,
 		label: l.autonym || l.langname || l.lang,
 		badge: l.lang,

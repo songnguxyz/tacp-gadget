@@ -1,4 +1,4 @@
-import { apiGet } from '../services/api.js';
+import { apiGet, CACHE_SEARCH } from '../services/api.js';
 import { pageItem } from '../items.js';
 import icons from '../icons.js';
 import { msg, matches } from '../text.js';
@@ -28,8 +28,9 @@ function namespaceSearch( ns, name ) {
 			// Special pages have no allpages; siteinfo also matches their aliases
 			const pages = ns === -1 ?
 				getSiteInfo().then( ( info ) => specialPageItems( info, q ) ) :
-				apiGet( params, signal ).then( ( data ) => ( data.query.prefixsearch || data.query.allpages || [] )
-					.map( ( p ) => pageItem( p.title ) ).filter( Boolean ) );
+				apiGet( params, signal, CACHE_SEARCH )
+					.then( ( data ) => ( data.query.prefixsearch || data.query.allpages || [] )
+						.map( ( p ) => pageItem( p.title ) ).filter( Boolean ) );
 			// Go to or create the typed title, as outside the namespace
 			const t = q && mw.Title.makeTitle( ns, q );
 			return Promise.all( [ pages, userCanEdit() ] ).then( ( [ items, canEdit ] ) => [ {

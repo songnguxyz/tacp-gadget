@@ -1,4 +1,4 @@
-import { apiGet } from '../services/api.js';
+import { apiGet, CACHE_SEARCH } from '../services/api.js';
 import { pageItem } from '../items.js';
 import icons from '../icons.js';
 import { msg, matches } from '../text.js';
@@ -34,7 +34,7 @@ function members( name ) {
 				cmtitle: mw.Title.makeTitle( 14, name ).getPrefixedText(),
 				cmprop: 'title|type',
 				cmlimit: MEMBERS
-			}, signal ).then( ( data ) => {
+			}, signal, CACHE_SEARCH ).then( ( data ) => {
 				const list = data.query.categorymembers.filter( ( m ) => matches( m.title, query ) );
 				return [
 					{
@@ -66,7 +66,7 @@ export default {
 		if ( prefix ) {
 			params.acprefix = prefix.getMainText();
 		}
-		return apiGet( params, signal ).then( ( data ) => [ {
+		return apiGet( params, signal, CACHE_SEARCH ).then( ( data ) => [ {
 			id: 'categories',
 			label: msg( 'tacp-group-categories' ),
 			items: data.query.allcategories.map( ( c ) => categoryItem( c.category, c.size ) )

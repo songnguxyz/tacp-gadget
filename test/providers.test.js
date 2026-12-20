@@ -1,9 +1,9 @@
 /* eslint-disable camelcase -- REST API field names */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { mockFetch, siteinfo } from './setup.js';
 import { searchTitles } from '../src/core/providers/search.js';
 import { getRelated } from '../src/core/providers/related.js';
-import { getGroups, normalizeGroups, exactFirst } from '../src/core/results.js';
+import { getGroups, normalizeGroups, exactFirst, userCanEdit } from '../src/core/results.js';
 import { createRegistry, defineMode } from '../src/core/services/registry.js';
 import { builtinCommands } from '../src/core/providers/commands.js';
 import { addRecent, getRecent, clearRecent } from '../src/core/services/recent.js';
@@ -40,12 +40,15 @@ describe( 'search provider', () => {
 	} );
 
 	it( 'falls back to opensearch when rest.php fails', async () => {
-		mockFetch( {
+		const fetch = mockFetch( {
 			'/rest.php/': new Error( '404' ),
 			'action=opensearch': [ 'app', [ 'Apple' ], [ 'A fruit' ], [] ]
 		} );
 		const items = await searchTitles( 'app', new AbortController().signal );
 		expect( items.map( ( i ) => i.label ) ).toEqual( [ 'Apple' ] );
+		const opensearchUrl = fetch.mock.calls.find( ( c ) => c[ 0 ].includes( 'action=opensearch' ) )[ 0 ];
+		expect( opensearchUrl ).toContain( 'maxage=120' );
+		expect( opensearchUrl ).toContain( 'smaxage=120' );
 	} );
 } );
 
@@ -58,6 +61,10 @@ describe( 'related provider', () => {
 		const items = await getRelated( context, new AbortController().signal );
 		expect( items.map( ( i ) => i.label ) ).toEqual( [ 'A', 'B' ] );
 		expect( fetch ).toHaveBeenCalledTimes( 2 );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'maxage=21600' );
+		expect( fetch.mock.calls[ 0 ][ 0 ] ).toContain( 'smaxage=21600' );
+		expect( fetch.mock.calls[ 1 ][ 0 ] ).toContain( 'maxage=900' );
+		expect( fetch.mock.calls[ 1 ][ 0 ] ).toContain( 'smaxage=900' );
 	} );
 
 	it( 'shows nothing outside content pages', async () => {
@@ -153,7 +160,7 @@ describe( 'search box behaviour', () => {
 	} );
 
 	it( 'adds CirrusSearch full text and its suggestion while typing', async () => {
-		mockFetch( {
+		const fetch = mockFetch( {
 			'meta=siteinfo': siteinfo,
 			'action=opensearch': [ 'aple', [ 'Apple' ], [ '' ], [] ],
 			'list=search': { query: {
@@ -169,6 +176,9 @@ describe( 'search box behaviour', () => {
 		expect( groups[ 1 ].items ).toHaveLength( 1 );
 		expect( groups[ 1 ].items[ 0 ] ).toMatchObject( { label: 'Orchard', description: 'an aple & pear ' } );
 		expect( groups[ 2 ].items[ 0 ] ).toMatchObject( { label: 'Did you mean "apple"?', query: 'apple', url: null } );
+		const searchUrl = fetch.mock.calls.find( ( c ) => c[ 0 ].includes( 'list=search' ) )[ 0 ];
+		expect( searchUrl ).toContain( 'maxage=120' );
+		expect( searchUrl ).toContain( 'smaxage=120' );
 	} );
 
 	it( 'skips full text for short input', async () => {
@@ -183,6 +193,8 @@ describe( 'thumbnails', () => {
 		window.devicePixelRatio = 2;
 		const fetch = mockFetch( { 'prop=pageimages': ( url ) => {
 			expect( url ).toContain( 'pithumbsize=80' );
+			expect( url ).toContain( 'maxage=900' );
+			expect( url ).toContain( 'smaxage=900' );
 			return { query: {
 				normalized: [ { from: 'apple', to: 'Apple' } ],
 				pages: [ { title: 'Apple', thumbnail: { source: '//img/80px-apple.jpg' } }, { title: 'Pear' } ]
@@ -203,6 +215,72 @@ describe( 'thumbnails', () => {
 			expect( thumbWidth() ).toBe( w );
 		} );
 		window.devicePixelRatio = dpr;
+	} );
+} );
+
+describe( 'userCanEdit', () => {
+	it( 'fast-paths when wgIsProbablyEditable is true without calling getRights', async () => {
+		const getRights = vi.fn( () => Promise.resolve( [ 'read', 'edit' ] ) );
+		mw.user.getRights = getRights;
+		mw.config.set( 'wgIsProbablyEditable', true );
+		expect( await userCanEdit() ).toBe( true );
+		expect( getRights ).not.toHaveBeenCalled();
+	} );
+
+	it( 'caches resolved rights in sessionStorage and isolates anonymous vs logged-in users', async () => {
+		const getRights = vi.fn()
+			.mockResolvedValueOnce( [ 'read' ] )
+			.mockResolvedValueOnce( [ 'read', 'edit' ] );
+		mw.user.getRights = getRights;
+		mw.config.set( 'wgIsProbablyEditable', false );
+		mw.config.set( 'wgUserName', null );
+
+		expect( await userCanEdit() ).toBe( false );
+		expect( getRights ).toHaveBeenCalledTimes( 1 );
+		expect( mw.storage.session.get( 'tacp-can-edit-v1-testwiki-anon' ) ).toBe( '0' );
+
+		// Switching identity must not reuse the anonymous cached value
+		mw.config.set( 'wgUserName', 'Alice' );
+		expect( await userCanEdit() ).toBe( true );
+		expect( getRights ).toHaveBeenCalledTimes( 2 );
+		expect( mw.storage.session.get( 'tacp-can-edit-v1-testwiki-u:Alice' ) ).toBe( '1' );
+
+		// A different wiki with a pre-seeded sessionStorage entry hits sessionStorage without calling getRights
+		mw.config.set( 'wgWikiID', 'otherwiki' );
+		mw.storage.session.set( 'tacp-can-edit-v1-otherwiki-u:Alice', '1' );
+		const freshGetRights = vi.fn( () => Promise.resolve( [] ) );
+		mw.user.getRights = freshGetRights;
+		expect( await userCanEdit() ).toBe( true );
+		expect( freshGetRights ).not.toHaveBeenCalled();
+	} );
+
+	it( 'returns false without caching a negative entry when getRights rejects', async () => {
+		const getRights = vi.fn()
+			.mockRejectedValueOnce( new Error( 'network' ) )
+			.mockResolvedValueOnce( [ 'read', 'edit' ] );
+		mw.user.getRights = getRights;
+		mw.config.set( 'wgIsProbablyEditable', false );
+		mw.config.set( 'wgUserName', 'Bob' );
+
+		expect( await userCanEdit() ).toBe( false );
+		expect( mw.storage.session.get( 'tacp-can-edit-v1-testwiki-u:Bob' ) ).toBe( null );
+		expect( await userCanEdit() ).toBe( true );
+		expect( getRights ).toHaveBeenCalledTimes( 2 );
+	} );
+
+	it( 'falls back cleanly when sessionStorage throws', async () => {
+		const getRights = vi.fn( () => Promise.resolve( [ 'read', 'edit' ] ) );
+		mw.user.getRights = getRights;
+		mw.config.set( 'wgIsProbablyEditable', false );
+		mw.config.set( 'wgUserName', 'Carol' );
+		mw.storage.session.get = () => {
+			throw new Error( 'denied' );
+		};
+		mw.storage.session.set = () => {
+			throw new Error( 'denied' );
+		};
+		expect( await userCanEdit() ).toBe( true );
+		expect( getRights ).toHaveBeenCalledTimes( 1 );
 	} );
 } );
 
