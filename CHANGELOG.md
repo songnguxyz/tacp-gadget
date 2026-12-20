@@ -3,14 +3,16 @@
 All notable changes to TACP. Sections per release: Added, Changed, Deprecated,
 Removed, Fixed. Every pull request that changes `src/` adds a line here.
 
-## Unreleased
+## 0.1.0-rc.14 — 2026-12-20
 
 ### Added
 - With `searchTakeover` enabled, hovering over the skin's search box or search button prefetches `TACP-core` once so opening the palette feels instant.
+- Russian translation (by daisy40) and localisation updates from translatewiki.net.
 
 ### Changed
 - Read-only `api.php` requests now pass `maxage` and `smaxage` so edge caches (CDN/Varnish) can serve anonymous traffic (`meta=siteinfo` 6h; related pages, thumbnails and `/lang` 15m; search, `/ns` and `/category` 2m; `/history` and `/user` stay uncached).
 - `userCanEdit()` fast-paths when `wgIsProbablyEditable` is `true` and caches resolved rights per wiki and user in `sessionStorage` to avoid redundant `mw.user.getRights()` requests.
+- CI and test matrix updated to MediaWiki `1.43.14`, `1.46.5`, and `1.47.1` LTS.
 
 ## 0.1.0-rc.13 — 2026-11-25
 
