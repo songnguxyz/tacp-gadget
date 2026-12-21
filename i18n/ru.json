@@ -1,6 +1,8 @@
 {
 	"@metadata": {
-		"authors": [ "Daisy40" ]
+		"authors": [
+			"Daisy40"
+		]
 	},
 	"tacp-loader-button": "Открыть палитру команд",
 	"tacp-loader-button-title": "Открыть палитру команд ($1)",
