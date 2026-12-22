@@ -3,10 +3,11 @@
 All notable changes to TACP. Sections per release: Added, Changed, Deprecated,
 Removed, Fixed. Every pull request that changes `src/` adds a line here.
 
-## Unreleased
+## 0.1.0-rc.15 — 2026-12-22
 
 ### Added
 - `>` enters `/action` directly, matching common command palette shortcuts.
+- Pashto (`ps`) and Saraiki (`skr-arab`) translations and localisation updates from translatewiki.net.
 
 ### Changed
 - `@` now enters `/user` instead of `/lang` (`/lang` stays available as `/lang `, and `#` stays `/section`). Updated shortcut hints in `en`, `qqq`, `vi`, and removed the stale `@` hint from `tacp-mode-lang-desc` in `es`, `mk`, and `ru`.
