@@ -3,6 +3,19 @@
 All notable changes to TACP. Sections per release: Added, Changed, Deprecated,
 Removed, Fixed. Every pull request that changes `src/` adds a line here.
 
+## Unreleased
+
+### Added
+- `>` enters `/action` directly, matching common command palette shortcuts.
+
+### Changed
+- `@` now enters `/user` instead of `/lang` (`/lang` stays available as `/lang `, and `#` stays `/section`). Updated shortcut hints in `en`, `qqq`, `vi`, and removed the stale `@` hint from `tacp-mode-lang-desc` in `es`, `mk`, and `ru`.
+- Release workflow now publishes stable releases to `dist` and pre-releases to `dist-rc` (seeding `dist-rc` from the first stable `dist` commit when absent), includes both rolling and pinned jsDelivr snippets in release notes, and keeps the legacy `cdn` branch frozen.
+
+### Fixed
+- Clicking a secondary action icon on a result row now calls `preventDefault()` so the parent link does not override the action's URL.
+- On iOS Safari, tapping the mobile button or a `searchTakeover` trigger before `TACP-core` has loaded now focuses a temporary visually-hidden input synchronously to bring up the software keyboard on the first tap.
+
 ## 0.1.0-rc.14 — 2026-12-20
 
 ### Added

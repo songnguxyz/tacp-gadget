@@ -1,12 +1,12 @@
 import { namespaceForPrefix } from './modes/ns.js';
 
-// "#" jumps to a section, "@" to another language, as in the command palette
-// user script by Peter Coombe (User:The wub), Wikimedia Hackathon 2026 (T425060)
-const ALIASES = { '#': 'tacp-section', '@': 'tacp-lang' };
+// "#" jumps to a section (as in the command palette user script by Peter Coombe,
+// User:The wub, Wikimedia Hackathon 2026, T425060), "@" searches users, ">" opens actions
+const ALIASES = { '#': 'tacp-section', '@': 'tacp-user', '>': 'tacp-action' };
 
 /**
  * Detect a mode trigger typed at the start of the input, e.g. "/user al".
- * The trigger only counts once followed by a space; an alias ("#", "@")
+ * The trigger only counts once followed by a space; an alias ("#", "@", ">")
  * counts at once. A namespace name and colon ("Template:") scopes the search
  * to that namespace, through /ns, and so does "{{" for templates.
  *

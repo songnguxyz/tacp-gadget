@@ -116,6 +116,7 @@ import { getGroups } from './results.js';
 import { parseTrigger } from './input.js';
 import { isAbort, newController } from './services/api.js';
 import { addRecent } from './services/recent.js';
+import * as loader from 'ext.gadget.TACP';
 
 const DEBOUNCE = 150;
 const MAX_PREFILL = 100;
@@ -408,6 +409,9 @@ export default defineComponent( {
 				setTimeout( () => {
 					if ( input.value ) {
 						input.value.focus();
+						if ( loader.releaseKeyboard ) {
+							loader.releaseKeyboard();
+						}
 						if ( fromSelection ) {
 							input.value.select();
 						}

@@ -2,8 +2,11 @@ import rawConfig from './TACP-config.json';
 import { normalizeConfig } from '../shared/config.js';
 import { loadMessages } from '../shared/messages.js';
 import { shortcutFor, takeoverTarget, SKIN_SEARCH_BUTTON } from './shortcuts.js';
+import { primeKeyboard, releaseKeyboard } from './keyboard.js';
 import { cdxIconSearch } from '@wikimedia/codex-icons';
 import './TACP.less';
+
+export { releaseKeyboard };
 
 // Codex search icon (MIT), shrunk to make room for a four-point sparkle
 const BUTTON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">' +
@@ -58,7 +61,7 @@ function fetchCdnCore() {
 		loadStylesheet( css ),
 		Promise.resolve( mw.loader.getScript( __CDN_BASE__ + 'TACP-cdn-core.js' ) )
 	] ).then( ( [ req ] ) => window.tacpCdnCore(
-		( name ) => ( name === 'ext.gadget.TACP' ? { config, open, close, setOpenState } : req( name ) )
+		( name ) => ( name === 'ext.gadget.TACP' ? { config, open, close, setOpenState, releaseKeyboard } : req( name ) )
 	) );
 }
 
@@ -77,6 +80,7 @@ function loadCore() {
 			( err ) => {
 				// Allow a retry on the next trigger
 				loading = null;
+				releaseKeyboard();
 				mw.notify( mw.msg( 'tacp-loader-error' ), { type: 'error' } );
 				throw err;
 			}
@@ -98,6 +102,7 @@ function bufferKey( e ) {
 	}
 	if ( e.key === 'Escape' ) {
 		cancelled = true;
+		releaseKeyboard();
 		takeTyped();
 	} else if ( e.key === 'Enter' ) {
 		// Only with a query: on an empty palette the first item is a suggestion.
@@ -148,8 +153,13 @@ export function open( prefill ) {
 		const text = ( prefill || '' ) + takeTyped();
 		enter = null;
 		cancelled = false;
-		return skip ? undefined : c.open( text || prefill, how || undefined );
+		if ( skip ) {
+			releaseKeyboard();
+			return undefined;
+		}
+		return c.open( text || prefill, how || undefined );
 	}, ( err ) => {
+		releaseKeyboard();
 		takeTyped();
 		throw err;
 	} );
@@ -177,6 +187,7 @@ function toggle() {
 	if ( !core && typed !== null ) {
 		// Pressed again while the core loads: cancel, as it would close
 		cancelled = true;
+		releaseKeyboard();
 		takeTyped();
 	} else if ( core && core.isOpen() ) {
 		core.close();
@@ -219,7 +230,12 @@ if ( enabled ) {
 			button.setAttribute( 'aria-label', mw.msg( 'tacp-loader-button' ) );
 			button.setAttribute( 'aria-keyshortcuts', 'Control+K Meta+K' + ( config.slashShortcut ? ' /' : '' ) );
 			button.innerHTML = BUTTON_SVG;
-			button.addEventListener( 'click', () => open().catch( noop ) );
+			button.addEventListener( 'click', () => {
+				if ( !core ) {
+					primeKeyboard();
+				}
+				open().catch( noop );
+			} );
 			document.body.appendChild( button );
 		} );
 	}
@@ -256,6 +272,9 @@ if ( enabled ) {
 			}
 			const value = typeof el.value === 'string' ? el.value.trim() : '';
 			el.blur();
+			if ( !core && e.type === 'click' ) {
+				primeKeyboard();
+			}
 			open( value || undefined ).catch( () => {
 				takeoverBroken = true;
 				el.focus();

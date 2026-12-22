@@ -14,7 +14,7 @@ namespaces, users, categories and page history.
   the browser baseline (build target, CSS) moves up to what that LTS runs
   JavaScript on.
 - Built from Codex, so it looks native to the skin, night mode included.
-- On by default for everyone from 1.0; users can turn it off in
+- On by default for everyone from 1.0.0; users can turn it off in
   *Special:Preferences → Gadgets*. Release candidates are opt-in.
 - The palette loads only when opened; the always-loaded part is about 3 KB gzipped.
 
@@ -32,8 +32,8 @@ namespaces, users, categories and page history.
 | Backspace (empty input) | Leave the current mode |
 | `?` | Help: list every mode |
 
-Modes: `/ns`, `/action`, `/section` (or just `#`), `/lang` (or just `@`), `/user`,
-`/category`, `/history`, `/help`, `/about` (version, source, credits). Typing a namespace name and a colon, such as
+Modes: `/ns`, `/action` (or just `>`), `/section` (or just `#`), `/lang`,
+`/user` (or just `@`), `/category`, `/history`, `/help`, `/about` (version, source, credits). Typing a namespace name and a colon, such as
 `Template:` or `Special:` (or a local name or alias the wiki accepts), turns it into a chip and
 searches only that namespace, like `/ns`; `{{` does the same for templates.
 
@@ -48,9 +48,13 @@ Security Policy blocks `cdn.jsdelivr.net`.
 ## Installing on a wiki
 
 See [docs/deploy.md](docs/deploy.md). A wiki can also load TACP from jsDelivr with
-one line instead of installing the gadget: see
-[Loading from jsDelivr](docs/deploy.md#loading-from-jsdelivr). Site settings live in
-`MediaWiki:Gadget-TACP-config.json`:
+one line instead of installing the gadget: use the `dist` branch for stable
+releases, `dist-rc` for pre-releases, or a pinned commit SHA (see
+[Loading from jsDelivr](docs/deploy.md#loading-from-jsdelivr)). More
+information is available on the
+[Miraheze Developers Wiki](https://dev.miraheze.org/wiki/The_Amazing_Command_Palette)
+and [Vietnamese Wikipedia](https://vi.wikipedia.org/wiki/Th%C3%A0nh_vi%C3%AAn:Song_Ng%C6%B0/TACP).
+Site settings live in `MediaWiki:Gadget-TACP-config.json`:
 
 | Key | Default | Meaning |
 |---|---|---|

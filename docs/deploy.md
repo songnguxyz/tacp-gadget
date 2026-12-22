@@ -74,8 +74,9 @@ MediaWiki namespace).
 
 A wiki can load TACP from jsDelivr instead of installing the gadget, as scripts
 on the Miraheze Developers Wiki are loaded. Each release commits its CDN files
-to the `cdn` branch and adds the line to paste, with that commit, to the
-release notes:
+to a channel branch — `dist` for stable releases (`vX.Y.Z`) and `dist-rc` for
+pre-releases (`vX.Y.Z-rc.N`) — and adds both the rolling branch line and the
+pinned commit line to the release notes:
 
 ```js
 // MediaWiki:Common.js (whole wiki), or Special:MyPage/common.js (yourself)
@@ -87,15 +88,23 @@ Or as a gadget of one line: put the `mw.loader.load` line in
 `MediaWiki:Gadget-TACP.js` and define it without dependencies, e.g.
 `* TACP[ResourceLoader|default]|TACP.js`.
 
-- Pin the commit from the release notes. A commit's files never change, so
-  nothing reaches the wiki until someone edits that line. To update, replace
-  the commit.
-- To always get the latest release, load `@cdn` (the branch) instead of a
-  commit. Every release, release candidates included, then reaches the wiki
-  without anyone reviewing it. Each release purges jsDelivr's cache of the
-  branch; if that fails, a release can take up to 12 hours to arrive, and in
+- **Pinned commit (`@<commit>`)**: Pin the commit SHA from the release notes. A
+  commit's files never change, so nothing reaches the wiki until someone edits
+  that line. To update, replace the commit.
+- **Stable channel (`@dist`)**: Load `@dist` to always get the latest stable
+  release without release candidates. Each stable release purges jsDelivr's
+  cache of `dist` (core files first).
+- **Pre-release channel (`@dist-rc`)**: Load `@dist-rc` to follow release
+  candidates (`vX.Y.Z-rc.N`). Each pre-release purges jsDelivr's cache of
+  `dist-rc` (core files first). When the first stable release runs and
+  `dist-rc` does not exist yet, it is seeded at that same commit.
+- If a jsDelivr purge fails, a release can take up to 12 hours to arrive, and in
   the meantime the loader and the core may come from different releases. Never
-  use a tag or `@latest`: tags are not on the `cdn` branch.
+  use a tag or `@latest`: tags are not on the `dist` or `dist-rc` branches.
+- **Migration from the legacy `cdn` branch**: The old `cdn` branch is frozen and
+  no longer receives new releases. It has **not** been deleted, so existing
+  pinned `@<sha>` links continue to work. Wikis tracking `@cdn` should switch
+  to `@dist` (stable) or `@dist-rc` (pre-release).
 - `TACP-cdn.js` (about 3 KB gzipped) loads on every page. The core and its
   styles load from the same commit the first time the palette opens; the
   right-to-left stylesheet is chosen from the page's direction, since
@@ -109,6 +118,11 @@ Or as a gadget of one line: put the `mw.loader.load` line in
 - Where the gadget or another copy already runs, the CDN build does not start.
 - To try TACP without installing anything, paste the `mw.loader.load` line into
   the browser console on any wiki page.
+
+Official documentation pages:
+
+- [Miraheze Developers Wiki — The Amazing Command Palette](https://dev.miraheze.org/wiki/The_Amazing_Command_Palette)
+- [Vietnamese Wikipedia — Thành viên:Song Ngư/TACP](https://vi.wikipedia.org/wiki/Th%C3%A0nh_vi%C3%AAn:Song_Ng%C6%B0/TACP)
 
 ## Customizing
 
@@ -131,8 +145,9 @@ from jsDelivr through its own gadget owns that gadget's pages, whatever its name
   real write on the Litmus dashboard. It needs a Cloudflare Access service token:
   the repository variable (or secret) `LITMUS_CLIENT_ID` and the secret
   `LITMUS_CLIENT_SECRET`.
-- Releases tagged `vX.Y.Z-rc.N` go to hsckwiki and crwvi. Other releases go to
-  every SongNgư.xyz wiki.
+- Releases tagged `vX.Y.Z-rc.N` trigger dry-run jobs only for `hsckwiki` and
+  `crwvi`. Non-`-rc` releases (such as `v1.0.0`) trigger Litmus dry-run jobs on
+  **all** SongNgư.xyz wikis, not just `hsckwiki` and `crwvi`.
 
 ## Rollback
 

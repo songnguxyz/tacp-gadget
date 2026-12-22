@@ -15,9 +15,17 @@ describe( 'parseTrigger', () => {
 	} );
 
 	it( 'enters a mode at once from a one-character alias', () => {
-		const withAliases = modes.concat( { id: 'tacp-section', trigger: '/section' }, { id: 'tacp-lang', trigger: '/lang' } );
+		const withAliases = modes.concat(
+			{ id: 'tacp-section', trigger: '/section' },
+			{ id: 'tacp-user', trigger: '/user' },
+			{ id: 'tacp-action', trigger: '/action' },
+			{ id: 'tacp-lang', trigger: '/lang' }
+		);
 		expect( parseTrigger( '#hist', withAliases ) ).toEqual( { mode: withAliases[ 2 ], rest: 'hist' } );
-		expect( parseTrigger( '@', withAliases ) ).toEqual( { mode: withAliases[ 3 ], rest: '' } );
+		expect( parseTrigger( '@alice', withAliases ) ).toEqual( { mode: withAliases[ 3 ], rest: 'alice' } );
+		expect( parseTrigger( '>', withAliases ) ).toEqual( { mode: withAliases[ 4 ], rest: '' } );
+		// @ does not enter /lang
+		expect( parseTrigger( '@en', modes.concat( { id: 'tacp-lang', trigger: '/lang' } ) ) ).toBe( null );
 		// No alias when the mode is unavailable on this page
 		expect( parseTrigger( '#x', modes ) ).toBe( null );
 	} );

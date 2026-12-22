@@ -137,12 +137,50 @@ describe( 'App', () => {
 	} );
 
 	it( 'says the mode is empty, not that "" matched nothing, when nothing is typed', async () => {
-		// A mode that lists nothing, like @ on a page with no other languages
+		// A mode that lists nothing, like /lang on a page with no other languages
 		const registry = createRegistry( [] );
 		registry.register( defineMode( { id: 'mygadget-none', trigger: '/none', label: 'None', description: 'Nothing', getResults: () => [] } ) );
 		wrapper = mount( App, { props: { registry }, attachTo: document.body } );
 		await openWith( '/none ' );
 		expect( document.querySelector( '.tacp-state__title' ).textContent.trim() ).toBe( 'Nothing here' );
 		expect( document.querySelector( '.tacp-state__description' ).textContent ).not.toContain( '""' );
+	} );
+
+	it( 'prevents default navigation and opens the action URL when clicking a secondary action', async () => {
+		const assign = vi.fn();
+		const origLocation = window.location;
+		Object.defineProperty( window, 'location', {
+			configurable: true,
+			value: Object.assign( {}, origLocation, { assign } )
+		} );
+		try {
+			const registry = createRegistry( [] );
+			registry.register( defineMode( {
+				id: 'mygadget-pages',
+				trigger: '/pages',
+				label: 'Pages',
+				description: 'Pages',
+				getResults: () => [ { items: [ {
+					id: 'p1',
+					label: 'Apple',
+					url: '/wiki/Apple',
+					actions: [ { id: 'edit', label: 'Edit', url: '/wiki/Apple?action=edit' } ]
+				} ] } ]
+			} ) );
+			wrapper = mount( App, { props: { registry }, attachTo: document.body } );
+			await openWith( '/pages ' );
+			const actionEl = document.querySelector( '.tacp-item__action' );
+			const ev = new MouseEvent( 'click', { bubbles: true, cancelable: true } );
+			actionEl.dispatchEvent( ev );
+			await flushPromises();
+			expect( ev.defaultPrevented ).toBe( true );
+			expect( assign ).toHaveBeenCalledTimes( 1 );
+			expect( assign ).toHaveBeenCalledWith( new URL( '/wiki/Apple?action=edit', origLocation.href ).href );
+		} finally {
+			Object.defineProperty( window, 'location', {
+				configurable: true,
+				value: origLocation
+			} );
+		}
 	} );
 } );

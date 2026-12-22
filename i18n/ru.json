@@ -69,7 +69,7 @@
 	"tacp-mode-section": "Разделы",
 	"tacp-mode-section-desc": "Перейти к разделу этой страницы. Быстрый ввод: #",
 	"tacp-mode-lang": "Языки",
-	"tacp-mode-lang-desc": "Читать эту страницу на другом языке. Быстрый ввод: @",
+	"tacp-mode-lang-desc": "Читать эту страницу на другом языке",
 	"tacp-mode-history": "История страницы",
 	"tacp-mode-history-desc": "Недавние версии этой страницы",
 	"tacp-mode-help": "Справка",

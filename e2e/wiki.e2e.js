@@ -158,10 +158,10 @@ test( 'a namespace name and colon becomes a chip', async () => {
 	await done( page );
 } );
 
-test( '@ on a page with no other languages says so', async () => {
+test( '/lang on a page with no other languages says so', async () => {
 	const page = await visit( 'Apple', { useskin: 'vector-2022' } );
 	await page.keyboard.press( 'Control+k' );
-	await palette( page ).fill( '@' );
+	await palette( page ).fill( '/lang ' );
 	await page.locator( '.tacp-state__title' ).waitFor();
 	assert.doesNotMatch( await page.locator( '.tacp-state' ).innerText(), /""|“”/ );
 	await done( page );

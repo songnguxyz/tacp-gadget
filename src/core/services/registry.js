@@ -1,7 +1,8 @@
-// Built-in triggers, reserved even before their mode exists (v2, v3)
+// Built-in triggers and single-character shortcuts, reserved even before their mode exists (v2, v3)
 const RESERVED_TRIGGERS = [
 	'/ns', '/action', '/user', '/category', '/history', '/help', '/about', '/section', '/lang',
-	'/file', '/cargo', '/bucket', '/smw'
+	'/file', '/cargo', '/bucket', '/smw',
+	'#', '@', '>'
 ];
 
 const isFn = ( v ) => typeof v === 'function';
