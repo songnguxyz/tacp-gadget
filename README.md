@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/brand/logo.svg" alt="TACP" width="360"></p>
 
-# TACP: The Amazing Command Palette
+<h1 align="center">The Amazing Command Palette</h1>
 
 A MediaWiki gadget that adds a keyboard-driven command palette to every skin
 except Citizen. Press Ctrl+K (Cmd+K on a Mac) or `/`, or tap the floating search button
