@@ -3,6 +3,15 @@
 All notable changes to TACP. Sections per release: Added, Changed, Deprecated,
 Removed, Fixed. Every pull request that changes `src/` adds a line here.
 
+## 1.0.0 — 2026-12-23
+
+First stable release of TACP (The Amazing Command Palette), with stable `apiVersion: 1` for third-party gadgets.
+
+### Changed
+- The `TACP` gadget is now enabled by default (`default` flag in both legacy and JSON definitions); users can turn it off in *Special:Preferences → Gadgets*, which disables `TACP-core` as well.
+- Stable releases (`vX.Y.Z`) publish to the `dist` branch on jsDelivr; release candidates (`vX.Y.Z-rc.N`) publish to `dist-rc`. The legacy `cdn` branch remains frozen so existing pinned links keep working.
+- Passes automated CI (`check`, `e2e` on MediaWiki `1.43.14` and `1.47.1`) and the manual 24-case skin/version matrix across `1.43.14`, `1.46.5`, and `1.47.1`.
+
 ## 0.1.0-rc.15 — 2026-12-22
 
 ### Added

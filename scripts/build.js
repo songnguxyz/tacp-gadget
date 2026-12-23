@@ -22,8 +22,8 @@ const loaderMessages = Object.fromEntries( Object.entries( messages ).map( ( [ l
 	Object.fromEntries( Object.entries( all ).filter( ( [ key ] ) => key.startsWith( 'tacp-loader-' ) ) )
 ] ) );
 
-// Opt-in while release candidates are tested on hsckwiki and crwvi; true from 1.0 (spec §4.2)
-const DEFAULT_ON = false;
+// Opt-in while release candidates were tested on hsckwiki and crwvi; true from 1.0 (spec §4.2)
+const DEFAULT_ON = true;
 
 const deps = {
 	TACP: [ 'mediawiki.util' ],
